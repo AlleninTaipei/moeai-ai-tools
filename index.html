@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 工具庫瀏覽器</title>
+<meta name="claude:search" content="可篩選的 AI 工具目錄, 收錄經濟部產業競爭力 AI 輔導團工具庫的 737 項工具. 可依分類, 供應商, 價位, 來源與計價方式篩選, 搜尋關鍵字, 並依金額或月均價排序. 版面為白底深青色, 上方有價位分布與分類長條圖, 點擊即可篩選. 類似產品型錄或採購比價表.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e7ecec);--mute:light-dark(#5b6168,#9aa6a8);--rule:light-dark(#dfe2e4,#24302f);--soft:light-dark(#f3f6f6,#13201f);--teal:light-dark(#0b5d63,#5cc3c9);--tealbg:light-dark(#0b5d63,#0f3a3d);--on:#fff;--hi:light-dark(#e6f1f1,#173234)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--tealbg);color:var(--on)}
+h1{font:600 clamp(30px,5vw,48px)/1.1 "Noto Serif TC",Georgia,serif;margin:0 0 10px}
+.lede{font-size:clamp(17px,2vw,20px);margin:0;max-width:46em;opacity:.95}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin-top:28px;border-top:1px solid #ffffff40}
+.figs div{padding:14px 16px 0 0}
+.figs b{display:block;font:600 clamp(28px,4vw,40px)/1.1 Inter,sans-serif}
+.figs span{font-size:14px;opacity:.85}
+.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+@media(max-width:760px){.charts{grid-template-columns:minmax(0,1fr)}}
+h2{font:700 19px/1.3 "Noto Sans TC",sans-serif;margin:0 0 4px}
+.note{color:var(--mute);font-size:14px;margin:0 0 14px}
+.bars{display:grid;gap:4px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;align-items:center;gap:10px;min-height:40px;padding:0 8px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.bar:hover{background:var(--soft)}
+.bar.on{background:var(--hi)}
+.bar i{display:block;height:14px;border-radius:3px;background:var(--teal);opacity:.35}
+.bar.on i,.bar:hover i{opacity:1}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.ctl{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--rule);padding-block:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:8px}
+input,select,button{font:inherit;font-size:16px;color:inherit}
+input,select{height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:0 12px}
+#q{flex:1 1 260px}
+.combo{position:relative;flex:1 1 240px;display:flex}
+#ven{flex:1;padding-right:64px}
+#ven.set{border-color:var(--teal);background:var(--hi);font-weight:600}
+#venClear{position:absolute;right:4px;top:4px;height:36px;padding:0 10px;border:0;border-radius:6px;background:none;color:var(--teal);cursor:pointer;font-size:14px}
+#venList{position:absolute;left:0;right:0;top:48px;z-index:9;max-height:min(360px,60vh);overflow:auto;margin:0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--rule);border-radius:8px;box-shadow:0 8px 24px #0003}
+#venList li{display:flex;gap:12px;justify-content:space-between;align-items:center;min-height:44px;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:15px}
+#venList li[aria-selected=true],#venList li:hover{background:var(--hi)}
+#venList li small{flex:none;color:var(--mute);font-variant-numeric:tabular-nums}
+#venList li.none{cursor:default;color:var(--mute)}
+#venList li.dim{color:var(--mute)}
+select{flex:0 1 auto}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.chip{height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:20px;background:var(--bg);cursor:pointer;font-size:15px}
+.chip.on{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.btn{height:44px;padding:0 16px;border:1px solid var(--teal);border-radius:8px;background:none;color:var(--teal);cursor:pointer;font-weight:600}
+.btn.solid{background:var(--teal);color:var(--bg)}
+.status{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:18px 0 8px}
+.status p{margin:0;color:var(--mute)}
+.list{display:grid;gap:0}
+article{display:grid;grid-template-columns:minmax(0,1fr) 13em;gap:6px 28px;padding:20px 0;border-bottom:1px solid var(--rule)}
+@media(max-width:640px){article{grid-template-columns:minmax(0,1fr)}}
+article h3{font:700 18px/1.35 "Noto Sans TC",sans-serif;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--mute);margin:4px 0 8px}
+.meta button{border:0;background:none;padding:0;color:var(--teal);cursor:pointer;font-size:14px;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.tag{display:inline-block;padding:0 8px;border-radius:4px;background:var(--soft);color:var(--ink)}
+.desc{margin:0;white-space:pre-line;font-size:15.5px}
+.clip{display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.more{border:0;background:none;color:var(--teal);padding:6px 0;cursor:pointer;font-size:14px;min-height:32px}
+.side{font-size:14px;color:var(--mute)}
+.amt{font:600 24px/1.2 Inter,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.side p{margin:2px 0}
+.raw{white-space:pre-line;margin-top:8px;padding:8px 10px;background:var(--soft);border-radius:6px;color:var(--ink)}
+mark{background:light-dark(#fde9a8,#5a4a12);color:inherit;border-radius:2px}
+.empty{padding:48px 0;text-align:center;color:var(--mute)}
+#pager{display:flex;justify-content:center;padding:24px 0}
+dialog{width:min(640px,92vw);border:1px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);padding:24px}
+dialog::backdrop{background:#0008}
+dialog textarea{width:100%;height:300px;font:14px/1.5 Inter,"Noto Sans TC",sans-serif;border:1px solid var(--rule);border-radius:8px;padding:10px;background:var(--soft);color:inherit}
+.srcNote{margin:8px 0 0;font-size:14px;color:var(--mute);max-width:70em}
+.srcNote:empty{display:none}
+.srcNote a,.srcTag{color:var(--teal)}
+.srcTag{border:0;background:none;padding:0;cursor:pointer;font-size:14px;text-decoration:underline dotted;text-underline-offset:3px}
+.srcGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px 32px}
+.srcGrid h3{font:700 17px/1.3 "Noto Sans TC",sans-serif;margin:0 0 4px;color:var(--teal)}
+.srcGrid h3 small{font-weight:400;color:var(--mute);font-size:14px}
+.srcGrid p{margin:0;font-size:15px}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
+footer a{color:var(--teal)}
+#load{color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .25s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>AI 工具庫瀏覽器</h1>
+<p class="lede" id="lede">經濟部產業競爭力 AI 輔導團工具庫的全部工具, 依分類, 供應商與價位篩選比較.</p>
+<div class="figs" id="figs"></div>
+</div></header>
+
+<section class="band"><div class="wrap charts">
+<div><h2>方案金額分布</h2><p class="note">取原文中最低一個方案的金額, 點擊長條篩選.</p><div class="bars" id="bandBars"></div></div>
+<div><h2>分類</h2><p class="note">依工具庫原本的七個分頁, 點擊長條篩選.</p><div class="bars" id="catBars"></div></div>
+</div></section>
+
+<div class="ctl band" style="padding-block:12px"><div class="wrap">
+<div class="row">
+<input id="q" type="search" placeholder="搜尋工具名稱, 簡介, 供應商" aria-label="搜尋">
+<div class="combo" id="venBox">
+<input id="ven" placeholder="供應商: 全部" aria-label="供應商" role="combobox" aria-expanded="false" aria-controls="venList" aria-autocomplete="list" autocomplete="off">
+<button type="button" id="venClear" aria-label="清除供應商" hidden>清除</button>
+<ul id="venList" role="listbox" hidden></ul>
+</div>
+<select id="bill" aria-label="計價方式"><option value="">全部計價方式</option><option>訂閱</option><option>買斷</option><option value="-">未註明</option></select>
+<select id="sort" aria-label="排序"><option value="no">依編號</option><option value="pa">金額低到高</option><option value="pd">金額高到低</option><option value="ma">月均低到高</option><option value="name">工具名稱</option></select>
+</div>
+<div class="row" id="srcChips"></div>
+<p class="srcNote" id="srcNote"></p>
+</div></div>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<div class="status"><p id="count">載入中</p><button class="btn" id="reset" type="button">清除篩選</button></div>
+<div class="list" id="list"><p class="empty" id="load">正在讀取工具資料</p></div>
+<div id="pager"></div>
+</div></main>
+
+<section class="band" id="sources" style="background:var(--soft)"><div class="wrap">
+<h2>來源代表什麼</h2>
+<p class="note">「來源」是工具被列進工具庫的管道. 以下依公開資訊整理, 不是工具庫的官方定義. 某項工具能否列入補助, 請洽輔導團專線 0800-023-800 或 ai-office@itri.org.tw.</p>
+<div class="srcGrid" id="srcGrid"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">資料來源: <a href="https://eii.nat.gov.tw/moeai-plus/ai-tools">經濟部產業競爭力輔導團 AI 工具庫</a>, 2026-12-17 擷取. 本頁為非官方整理, 與經濟部, 產業發展署及工研院無關. 金額, 月數與計價方式由原文自動解析, 以卡片上的原文為準. 廠商聯絡方式請至原工具庫查詢.</div></footer>
+
+
+<script src="tools.js"></script>
+<script>
+{
+const CATS=['人員及知識管理','環境及設備管理','原物料管理','生產與品質管理','行銷管理','能源與碳排管理','綜合或其他'];
+const BANDS=[['5 萬以下',0,5e4],['5 至 10 萬',5e4,100001],['10 至 20 萬',100001,200001],['20 至 50 萬',200001,500001],['50 至 100 萬',500001,1000001],['100 萬以上',1000001,1e13]];
+const SRCS=['工業館','共契','輔導團','Tcloud'];
+const SRCDOC={
+'工業館':['經濟部產業發展署「工業館 AI 工具庫」','由廠商自行申請上架的工具, 筆數最多. 價格多為固定的方案金額加軟體使用月數, 格式最一致, 方便比價.'],
+'共契':['政府「共同供應契約」品項','政府先統一招標, 機關可直接下訂的品項. 價格是決標後的含稅契約價, 可當合理參考價. 共契系統只供政府機關下訂, 企業須直接向廠商洽購, 實際價格以洽談為準. 多數未附聯絡資訊.'],
+'輔導團':['產業競爭力 AI 輔導團','經營本工具庫的計畫 (經濟部產業發展署委託工研院執行) 自行蒐集或推薦的工具, 包含工研院各研究所的方案.'],
+'Tcloud':['數位發展部數位產業署「臺灣雲市集」','原為中小企業數位轉型補助設立的雲端服務平台, 列入的多為雲端訂閱服務.']};
+const PAGE=30;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n==null?'':n.toLocaleString('zh-TW');
+const wan=n=>n>=1e4?(n/1e4).toLocaleString('zh-TW',{maximumFractionDigits:1})+' 萬':fmt(n);
+const bandOf=a=>a==null?-1:BANDS.findIndex(b=>a>=b[1]&&a<b[2]);
+let D=[],vens=[],opts=[],act=-1,st={q:'',ven:'',bill:'',sort:'no',cat:-1,band:-1,src:''},shown=PAGE,open=new Set();
+const store={get(){try{return JSON.parse(localStorage.getItem('aitools.v1')||'{}')}catch(e){return {}}},set(){try{localStorage.setItem('aitools.v1',JSON.stringify(st))}catch(e){}}};
+
+function hl(s,q){s=esc(s);if(!q)return s;const k=esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return s.replace(new RegExp(k,'gi'),m=>'<mark>'+m+'</mark>')}
+function base(skip){
+  const q=st.q.trim().toLowerCase();
+  return D.filter(r=>(skip==='cat'||st.cat<0||r.c===st.cat)&&(skip==='band'||st.band<0||r.k===st.band)&&(!st.src||r.s===st.src)&&(skip==='ven'||!st.ven||r.vs.includes(st.ven))&&(!st.bill||(st.bill==='-'?!r.b:r.b===st.bill))&&(!q||r.t.includes(q)));
+}
+function bars(el,labels,counts,sel,key){
+  const mx=Math.max(1,...counts);
+  el.innerHTML=labels.map((l,i)=>`<button type="button" class="bar${sel===i?' on':''}" data-${key}="${i}" aria-pressed="${sel===i}"><span>${esc(l)}</span><i style="width:${counts[i]/mx*100}%"></i><em>${counts[i]}</em></button>`).join('');
+}
+function card(r){
+  const q=st.q.trim(),o=open.has(r.id);
+  const avg=r.a!=null&&r.m?Math.round(r.a/r.m):null;
+  return `<article>
+<div><h3>${hl(r.n,q)}</h3>
+<div class="meta">${(o||r.vs.length<=3?r.vs:r.vs.slice(0,3)).map(v=>`<button type="button" data-ven="${esc(v)}" title="只看這家供應商">${hl(v,q)}</button>`).join('')}${!o&&r.vs.length>3?`<button type="button" data-open="${esc(r.id)}">等 ${r.vs.length} 家經銷</button>`:''}<span class="tag">${esc(CATS[r.c])}</span><button type="button" class="srcTag" data-why="${esc(r.s)}" title="${esc(SRCDOC[r.s]?.[0]??'')}">${esc(r.s)}</button><span>編號 ${esc(r.id)}</span></div>
+<p class="desc${o?'':' clip'}">${hl(r.d,q)}</p>
+${r.d.length>90?`<button type="button" class="more" data-open="${esc(r.id)}">${o?'收合':'展開全文'}</button>`:''}
+</div>
+<div class="side">
+<div class="amt">${r.a!=null?'NT$ '+fmt(r.a):'未標價'}</div>
+<p>${[r.b,r.m?r.m+' 個月':''].filter(Boolean).join(' / ')||'期間未註明'}</p>
+${avg?`<p>月均約 NT$ ${fmt(avg)}</p>`:''}
+${o?`<div class="raw">${esc(r.p)}</div>`:''}
+</div></article>`;
+}
+function render(){
+  store.set();
+  const res=base();
+  const s=st.sort;
+  const big=1e13;
+  res.sort(s==='pa'?(a,b)=>(a.a??big)-(b.a??big):s==='pd'?(a,b)=>(b.a??-1)-(a.a??-1):s==='ma'?(a,b)=>(a.a&&a.m?a.a/a.m:big)-(b.a&&b.m?b.a/b.m:big):s==='name'?(a,b)=>a.n.localeCompare(b.n,'zh-Hant'):(a,b)=>a.c-b.c||(+a.id)-(+b.id));
+  const bc=BANDS.map(()=>0);base('band').forEach(r=>r.k>=0&&bc[r.k]++);
+  const cc=CATS.map(()=>0);base('cat').forEach(r=>cc[r.c]++);
+  bars($('bandBars'),BANDS.map(b=>b[0]),bc,st.band,'band');
+  bars($('catBars'),CATS,cc,st.cat,'cat');
+  $('srcChips').innerHTML=['',...SRCS].map(x=>`<button type="button" class="chip${st.src===x?' on':''}" data-src="${esc(x)}" aria-pressed="${st.src===x}">${x?esc(x):'全部來源'} <small>${x?D.filter(r=>r.s===x).length:D.length}</small></button>`).join('');
+  const sd=SRCDOC[st.src];
+  $('srcNote').innerHTML=sd?`${esc(st.src)}: ${esc(sd[0])}. ${esc(sd[1])} <a href="#sources">所有來源說明</a>`:'不確定「工業館」「共契」等來源的差別? <a href="#sources">看來源說明</a>';
+  const pr=res.map(r=>r.a).filter(a=>a!=null).sort((a,b)=>a-b);
+  const med=pr.length?pr[Math.floor((pr.length-1)/2)]:null;
+  $('count').textContent=res.length?`符合 ${res.length} 項, 中位金額 NT$ ${fmt(med)}`:'沒有符合的工具';
+  $('list').innerHTML=res.length?res.slice(0,shown).map(card).join(''):'<p class="empty">沒有符合的工具, 試著放寬條件或按「清除篩選」.</p>';
+  $('pager').innerHTML=res.length>shown?`<button class="btn" type="button" id="more">再顯示 ${Math.min(PAGE,res.length-shown)} 項 (共 ${res.length})</button>`:'';
+  for(const k of['q','bill','sort'])if($(k).value!==st[k])$(k).value=st[k];
+  if(document.activeElement!==$('ven'))$('ven').value=st.ven;
+  $('ven').classList.toggle('set',!!st.ven);$('venClear').hidden=!st.ven&&!$('ven').value;
+  window.claude?.hot?.snapshot?.(()=>st);
+}
+function set(p){Object.assign(st,p);shown=PAGE;render()}
+function start(saved){
+  Object.assign(st,store.get(),saved&&saved.sort?saved:{});
+  delete st.only;delete st.star;
+  load();
+}
+async function load(){
+  if(!Array.isArray(window.TOOLS)){$('load').textContent='工具資料讀取失敗, 請確認 tools.js 與本頁在同一資料夾.';return}
+  D=window.TOOLS.map(r=>({...r,k:bandOf(r.a),t:(r.n+' '+r.vs.join(' ')+' '+r.d).toLowerCase()}));
+  vens=[...new Set(D.flatMap(r=>r.vs))];
+  if(st.ven&&!vens.includes(st.ven))st.ven='';
+  const pr=D.map(r=>r.a).filter(a=>a!=null).sort((a,b)=>a-b);
+  const le10=pr.filter(a=>a<=1e5).length;
+  $('lede').textContent=`${D.length} 項工具中, ${Math.round(le10/pr.length*100)}% 的最低方案在 10 萬元以內. 可依分類, 供應商與價位篩選比較.`;
+  $('figs').innerHTML=[[D.length,'項工具'],[vens.length,'家供應商'],['NT$ '+wan(pr[Math.floor((pr.length-1)/2)]),'中位方案金額'],[D.filter(r=>r.b==='訂閱').length,'項採訂閱制']].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  $('srcGrid').innerHTML=SRCS.map(s=>`<div><h3>${esc(s)} <small>${D.filter(r=>r.s===s).length} 項</small></h3><p><b>${esc(SRCDOC[s][0])}</b></p><p>${esc(SRCDOC[s][1])}</p></div>`).join('');
+  render();
+}
+let tq;
+$('q').addEventListener('input',e=>{clearTimeout(tq);tq=setTimeout(()=>set({q:e.target.value}),150)});
+const norm=s=>s.normalize('NFKC').replace(/\s+/g,'').replace(/臺/g,'台').toLowerCase();
+const vi=$('ven'),vl=$('venList');
+function venOpen(){
+  const q=norm(vi.value===st.ven?'':vi.value);
+  const cnt=new Map();base('ven').forEach(r=>r.vs.forEach(v=>cnt.set(v,(cnt.get(v)||0)+1)));
+  const all=new Map();D.forEach(r=>r.vs.forEach(v=>all.set(v,(all.get(v)||0)+1)));
+  opts=vens.filter(v=>!q||norm(v).includes(q)).sort((a,b)=>(cnt.get(b)||0)-(cnt.get(a)||0)||all.get(b)-all.get(a)||a.localeCompare(b,'zh-Hant'));
+  act=opts.length?0:-1;
+  const head=`<li class="none">${opts.length} 家供應商${q?'符合「'+esc(vi.value)+'」':''}, 右側為符合其他篩選條件的工具數</li>`;
+  vl.innerHTML=head+opts.slice(0,200).map((v,i)=>{const n=cnt.get(v)||0;return `<li role="option" id="vo${i}" data-i="${i}" aria-selected="${i===act}" class="${n?'':'dim'}"><span>${hl(v,vi.value===st.ven?'':vi.value.trim())}</span><small>${n} / ${all.get(v)}</small></li>`}).join('')+(opts.length>200?'<li class="none">繼續輸入以縮小範圍</li>':'');
+  vl.hidden=false;vi.setAttribute('aria-expanded','true');venMark();
+}
+function venMark(){vl.querySelectorAll('[role=option]').forEach(li=>li.setAttribute('aria-selected',+li.dataset.i===act));const a=$('vo'+act);if(a){a.scrollIntoView({block:'nearest'});vi.setAttribute('aria-activedescendant',a.id)}else vi.removeAttribute('aria-activedescendant')}
+function venClose(){vl.hidden=true;vi.setAttribute('aria-expanded','false');vi.value=st.ven;$('venClear').hidden=!st.ven}
+function venPick(v){set({ven:v});venClose();vi.blur()}
+vi.addEventListener('focus',()=>{vi.select();venOpen()});
+vi.addEventListener('input',()=>{$('venClear').hidden=!vi.value;if(!vi.value&&st.ven)set({ven:''});venOpen()});
+vi.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(vl.hidden)return venOpen();const n=Math.min(opts.length,200);if(n){act=(act+(e.key==='ArrowDown'?1:-1)+n)%n;venMark()}}
+  else if(e.key==='Enter'){e.preventDefault();if(!vl.hidden&&act>=0)venPick(opts[act])}
+  else if(e.key==='Escape'){venClose()}
+});
+vl.addEventListener('mousedown',e=>{const li=e.target.closest('[role=option]');if(li){e.preventDefault();venPick(opts[+li.dataset.i])}});
+vi.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==vi)venClose()},120));
+$('venClear').addEventListener('click',()=>{set({ven:''});vi.value='';vi.focus()});
+$('bill').addEventListener('change',e=>set({bill:e.target.value}));
+$('sort').addEventListener('change',e=>set({sort:e.target.value}));
+$('reset').addEventListener('click',()=>set({q:'',ven:'',bill:'',cat:-1,band:-1,src:''}));
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if('band' in d)set({band:st.band===+d.band?-1:+d.band});
+  else if('cat' in d)set({cat:st.cat===+d.cat?-1:+d.cat});
+  else if('src' in d)set({src:d.src});
+  else if('why' in d){set({src:d.why});document.querySelector('.ctl').scrollIntoView({block:'start'})}
+  else if('ven' in d){set({ven:d.ven});document.querySelector('.ctl').scrollIntoView({block:'start'})}
+  else if('open' in d){open.has(d.open)?open.delete(d.open):open.add(d.open);render()}
+  else if(b.id==='more'){shown+=PAGE;render()}
+});
+const h=window.claude?.hot;
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>
