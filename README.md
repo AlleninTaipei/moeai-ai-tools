@@ -11,6 +11,7 @@
 | `index.html` | 網頁本體, 不需建置 |
 | `tools.js` | 工具資料, 由 `scripts/update_data.py` 產生 |
 | `scripts/update_data.py` | 重新抓取工具庫資料 |
+| `docs/AI工具庫上架申請須知-115年3月版.pdf` | 官方上架申請須知, 網頁「上架工具的共同條件」依此整理 |
 
 直接用瀏覽器開啟 `index.html` 即可使用, `tools.js` 必須和它在同一個資料夾.
 

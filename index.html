@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI 工具庫瀏覽器</title>
-<meta name="claude:search" content="可篩選的 AI 工具目錄, 收錄經濟部產業競爭力 AI 輔導團工具庫的 737 項工具. 可依分類, 供應商, 價位, 來源與計價方式篩選, 搜尋關鍵字, 並依金額或月均價排序. 版面為白底深青色, 上方有價位分布與分類長條圖, 點擊即可篩選. 類似產品型錄或採購比價表.">
+<meta name="claude:search" content="可篩選的 AI 工具目錄, 收錄經濟部產業競爭力 AI 輔導團工具庫的 737 項工具. 可依分類, 供應商, 價位, 來源與計價方式篩選, 搜尋關鍵字, 並依金額或月均價排序. 頁面也整理了工具上架的審查條件, 附申請須知 PDF 下載. 版面為白底深青色, 上方有價位分布與分類長條圖, 點擊即可篩選. 類似產品型錄或採購比價表.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600&display=swap">
 <style>
@@ -85,6 +85,12 @@ dialog textarea{width:100%;height:300px;font:14px/1.5 Inter,"Noto Sans TC",sans-
 .srcGrid h3{font:700 17px/1.3 "Noto Sans TC",sans-serif;margin:0 0 4px;color:var(--teal)}
 .srcGrid h3 small{font-weight:400;color:var(--mute);font-size:14px}
 .srcGrid p{margin:0;font-size:15px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 40px;margin-top:8px}
+.rules h3{font:700 17px/1.3 "Noto Sans TC",sans-serif;margin:0 0 6px;padding-top:12px;border-top:2px solid var(--teal)}
+.rules ul{margin:0;padding-left:1.2em;font-size:15.5px}
+.rules li+li{margin-top:4px}
+.dl{margin:28px 0 0}.dl .btn{display:inline-flex;align-items:center;text-decoration:none}
+.note a{color:var(--teal)}
 footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
 footer a{color:var(--teal)}
 #load{color:var(--mute)}
@@ -130,6 +136,20 @@ footer a{color:var(--teal)}
 <div class="srcGrid" id="srcGrid"></div>
 </div></section>
 
+<section class="band" id="rules"><div class="wrap">
+<h2>上架工具的共同條件</h2>
+<p class="note">依《產業競爭力輔導團 AI 工具庫上架申請須知》(經濟部產業發展署主辦, 財團法人中國生產力中心執行, 115 年 3 月版) 整理. 透過工業館平台申請上架的工具都須符合這些條件. 內容如有變動, 以<a href="https://keid.nat.gov.tw/cloud/Web/project_description_AI.aspx">計畫網站</a>公告為準.</p>
+<div class="rules">
+<div><h3>廠商資格</h3><ul><li>國內合法登記的公司或法人, 實收資本額 100 萬元以上</li><li>申請的工具須有銷售實績</li><li>不得為陸資企業或外國公司在臺分公司</li></ul></div>
+<div><h3>AI 模型與機房</h3><ul><li>不使用, 不串接, 不再訓練中國大陸開發的 AI 模型</li><li>機房 (含運算, 儲存, 異地備援) 不在中國大陸及港澳</li><li>須說明屬鑑別式或生成式 AI, 生成式須註明基礎模型來源與版本</li></ul></div>
+<div><h3>價格</h3><ul><li>以含稅總價標示, 同一工具最多 3 種方案 (不同期程或人數)</li><li>不得高於市價, 申請時須附市價證明</li><li>價格或版本變更須經產業發展署同意</li><li>訂閱制至少 1 個月</li></ul></div>
+<div><h3>服務水準 (雲端方案)</h3><ul><li>系統可用率每月 98% 以上</li><li>明訂客服時段與服務中斷補償</li><li>問題回應時間至少分 2 級</li><li>至少每 24 小時備份一次</li></ul></div>
+<div><h3>資安與資料</h3><ul><li>須有 1 年內第三方資安檢測報告且無中高風險, 或 TAF 認證</li><li>使用方可免費, 隨時完整下載自己的資料與使用紀錄</li><li>未經同意, 不得把使用方資料用於模型訓練或提供第三方</li></ul></div>
+<div><h3>服務與補助</h3><ul><li>須提供教育訓練, 技術諮詢或客服</li><li>不得與未經遴選的工具綑綁銷售並申請補助</li><li>廠商與使用方不得為同一單位</li><li>上架期間至 116 年 12 月 31 日</li></ul></div>
+</div>
+<p class="dl"><a class="btn" href="docs/AI工具庫上架申請須知-115年3月版.pdf">下載上架申請須知 PDF (13 頁, 445 KB)</a></p>
+</div></section>
+
 <footer class="band"><div class="wrap">資料來源: <a href="https://eii.nat.gov.tw/moeai-plus/ai-tools">經濟部產業競爭力輔導團 AI 工具庫</a>, 2026-12-17 擷取. 本頁為非官方整理, 與經濟部, 產業發展署及工研院無關. 金額, 月數與計價方式由原文自動解析, 以卡片上的原文為準. 廠商聯絡方式請至原工具庫查詢.</div></footer>
 
 
@@ -140,7 +160,7 @@ const CATS=['人員及知識管理','環境及設備管理','原物料管理','�
 const BANDS=[['5 萬以下',0,5e4],['5 至 10 萬',5e4,100001],['10 至 20 萬',100001,200001],['20 至 50 萬',200001,500001],['50 至 100 萬',500001,1000001],['100 萬以上',1000001,1e13]];
 const SRCS=['工業館','共契','輔導團','Tcloud'];
 const SRCDOC={
-'工業館':['經濟部產業發展署「工業館 AI 工具庫」','由廠商自行申請上架的工具, 筆數最多. 價格多為固定的方案金額加軟體使用月數, 格式最一致, 方便比價.'],
+'工業館':['經濟部產業發展署「雲市集工業館」平台','廠商依上架申請須知在工業館平台申請, 經資格與書面審查後上架, 筆數最多. 價格依規定以含稅方案金額加使用月數標示, 格式最一致, 方便比價. 審查條件見下方「上架工具的共同條件」.'],
 '共契':['政府「共同供應契約」品項','政府先統一招標, 機關可直接下訂的品項. 價格是決標後的含稅契約價, 可當合理參考價. 共契系統只供政府機關下訂, 企業須直接向廠商洽購, 實際價格以洽談為準. 多數未附聯絡資訊.'],
 '輔導團':['產業競爭力 AI 輔導團','經營本工具庫的計畫 (經濟部產業發展署委託工研院執行) 自行蒐集或推薦的工具, 包含工研院各研究所的方案.'],
 'Tcloud':['數位發展部數位產業署「臺灣雲市集」','原為中小企業數位轉型補助設立的雲端服務平台, 列入的多為雲端訂閱服務.']};
