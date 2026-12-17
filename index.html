@@ -154,7 +154,7 @@ footer a{color:var(--teal)}
 </div>
 </div></section>
 
-<footer class="band"><div class="wrap">資料來源: <a href="https://eii.nat.gov.tw/moeai-plus/ai-tools">經濟部產業競爭力輔導團 AI 工具庫</a>, 2026-12-17 擷取. 本頁為非官方整理, 與經濟部, 產業發展署及工研院無關. 金額, 月數與計價方式由原文自動解析, 以卡片上的原文為準. 廠商聯絡方式請至原工具庫查詢.</div></footer>
+<footer class="band"><div class="wrap">資料來源: <a href="https://eii.nat.gov.tw/moeai-plus/ai-tools">經濟部產業競爭力輔導團 AI 工具庫</a>, <span id="fetched">2026-12-17</span> 擷取. 本頁為非官方整理, 與經濟部, 產業發展署及工研院無關. 金額, 月數與計價方式由原文自動解析, 以卡片上的原文為準. 廠商聯絡方式請至原工具庫查詢.</div></footer>
 
 
 <script src="tools.js"></script>
@@ -233,6 +233,7 @@ function start(saved){
 }
 async function load(){
   if(!Array.isArray(window.TOOLS)){$('load').textContent='工具資料讀取失敗, 請確認 tools.js 與本頁在同一資料夾.';return}
+  if(typeof window.TOOLS_DATE==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(window.TOOLS_DATE))$('fetched').textContent=window.TOOLS_DATE;
   D=window.TOOLS.map(r=>({...r,k:bandOf(r.a),t:(r.n+' '+r.vs.join(' ')+' '+r.d).toLowerCase()}));
   vens=[...new Set(D.flatMap(r=>r.vs))];
   if(st.ven&&!vens.includes(st.ven))st.ven='';

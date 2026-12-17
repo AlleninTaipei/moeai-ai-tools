@@ -4,9 +4,10 @@
 該網站的工具清單讀自一份公開的 Google Sheets, 本程式直接讀取同一份試算表.
 
 用法: python scripts/update_data.py
-輸出: 專案根目錄的 tools.js (不含廠商聯絡人與聯絡方式)
+輸出: 專案根目錄的 tools.js (不含廠商聯絡人與聯絡方式), 並寫入擷取日期
 """
 import collections
+import datetime
 import json
 import re
 import unicodedata
@@ -85,8 +86,9 @@ def main():
         r["vs"] = list(dict.fromkeys(canon[vkey(x)] for x in r["vs"]))
 
     body = ",\n".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in rows)
-    OUT.write_text("window.TOOLS=[\n" + body + "\n];\n", encoding="utf-8")
-    print(f"完成: {len(rows)} 項工具, {len(canon)} 家供應商, 寫入 {OUT}")
+    today = datetime.date.today().isoformat()
+    OUT.write_text(f'window.TOOLS_DATE="{today}";\nwindow.TOOLS=[\n' + body + "\n];\n", encoding="utf-8")
+    print(f"完成: {len(rows)} 項工具, {len(canon)} 家供應商, 擷取日期 {today}, 寫入 {OUT}")
 
 
 if __name__ == "__main__":
